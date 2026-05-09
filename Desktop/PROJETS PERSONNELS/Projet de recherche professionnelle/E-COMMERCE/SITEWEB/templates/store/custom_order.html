@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Commande Sur Mesure — SANKI DECO{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section style="background: linear-gradient(135deg, #1B4332 0%, #2d6a4f 100%); color:white; padding:60px 24px; text-align:center;">
+  <div style="max-width:640px; margin:0 auto;">
+    <span style="background:rgba(201,162,25,0.25); color:#fcd34d; padding:6px 18px; border-radius:999px; font-size:0.8rem; font-weight:600; display:inline-block; margin-bottom:16px;">🎨 Création personnalisée</span>
+    <h1 style="font-size:clamp(1.8rem, 4vw, 2.8rem); font-weight:800; margin:0 0 16px; line-height:1.1;">Votre vision, notre artisanat</h1>
+    <p style="font-size:1rem; opacity:0.9; margin:0; line-height:1.7;">Décrivez l'objet décoratif dont vous rêvez — nous le créerons à partir de matières récupérées, sur mesure, rien que pour vous.</p>
+  </div>
+</section>
+
+<div style="max-width:800px; margin:0 auto; padding:48px 24px;">
+
+  <!-- Success message -->
+  {% if messages %}
+  {% for message in messages %}
+  <div style="padding:16px 20px; border-radius:12px; margin-bottom:24px; {% if message.tags == 'success' %}background:#f0fdf4; border:1px solid #bbf7d0; color:#166534;{% else %}background:#fef2f2; border:1px solid #fecaca; color:#dc2626;{% endif %}">
+    {{ message }}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <!-- How it works -->
+  <div style="background:#f9fafb; border-radius:20px; padding:28px; margin-bottom:32px; display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:20px;">
+    <div style="text-align:center;">
+      <div style="font-size:2rem; margin-bottom:8px;">📝</div>
+      <p style="font-weight:700; color:#1a1a1a; font-size:0.85rem; margin:0 0 4px;">1. Décrivez</p>
+      <p style="color:#6b7280; font-size:0.75rem; margin:0; line-height:1.5;">Expliquez votre idée en détail</p>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-size:2rem; margin-bottom:8px;">📞</div>
+      <p style="font-weight:700; color:#1a1a1a; font-size:0.85rem; margin:0 0 4px;">2. On vous contacte</p>
+      <p style="color:#6b7280; font-size:0.75rem; margin:0; line-height:1.5;">Sous 48h pour discuter du projet</p>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-size:2rem; margin-bottom:8px;">🛠️</div>
+      <p style="font-weight:700; color:#1a1a1a; font-size:0.85rem; margin:0 0 4px;">3. Fabrication</p>
+      <p style="color:#6b7280; font-size:0.75rem; margin:0; line-height:1.5;">Nos artisans créent votre pièce</p>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-size:2rem; margin-bottom:8px;">🏠</div>
+      <p style="font-weight:700; color:#1a1a1a; font-size:0.85rem; margin:0 0 4px;">4. Livraison</p>
+      <p style="color:#6b7280; font-size:0.75rem; margin:0; line-height:1.5;">Votre création livrée chez vous</p>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div style="background:white; border-radius:20px; border:1px solid #f0f0f0; box-shadow:0 4px 20px rgba(0,0,0,0.06); padding:36px;">
+    <h2 style="font-size:1.2rem; font-weight:700; color:#1a1a1a; margin:0 0 28px;">Votre demande sur mesure</h2>
+
+    <form method="post" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:20px;">
+      {% csrf_token %}
+
+      <!-- Contact info -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:600; color:#374151; margin-bottom:6px;">Nom complet *</label>
+          <input type="text" name="name" required placeholder="Votre nom"
+            style="width:100%; border:1px solid #e5e7eb; border-radius:10px; padding:10px 14px; font-size:0.9rem; outline:none; box-sizing:border-box;"
+            onfocus="this.style.borderColor='#1B4332'" onblur="this.style.borderColor='#e5e7eb'">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:600; color:#374151; margin-bottom:6px;">Téléphone *</label>
+          <div style="display:flex; border:1px solid #e5e7eb; border-radius:10px; overflow:hidden;">
+            <span style="background:#f3f4f6; padding:10px 12px; font-size:0.85rem; color:#6b7280; border-right:1px solid #e5e7eb; white-space:nowrap;">+226</span>
+            <input type="tel" name="phone" required placeholder="70 00 00 00"
+              style="flex:1; border:none; padding:10px 14px; font-size:0.9rem; outline:none; min-width:0;">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label style="display:block; font-size:0.8rem; font-weight:600; color:#374151; margin-bottom:6px;">Email *</label>
+        <input type="email" name="email" required placeholder="votre@email.com"
+          style="width:100%; border:1px solid #e5e7eb; border-radius:10px; padding:10px 14px; font-size:0.9rem; outline:none; box-sizing:border-box;"
+          onfocus="this.style.borderColor='#1B4332'" onblur="this.style.borderColor='#e5e7eb'">
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label style="display:block; font-size:0.8rem; font-weight:600; color:#374151; margin-bottom:6px;">Description de votre commande *</label>
+        <p style="font-size:0.75rem; color:#9ca3af; margin:0 0 8px;">Décrivez le plus précisément possible l'objet souhaité : type (meuble, déco murale, luminaire...), dimensions approximatives, matières préférées, style, couleurs, usage...</p>
+        <textarea name="description" required rows="5" placeholder="Ex : Je cherche une étagère murale en bois de palette, environ 80cm de large et 30cm de hauteur, avec 2 niveaux. Je préfère une finition naturelle avec les veines du bois visibles..."
+          style="width:100%; border:1px solid #e5e7eb; border-radius:10px; padding:12px 14px; font-size:0.9rem; outline:none; resize:vertical; box-sizing:border-box; font-family:inherit; line-height:1.6;"
+          onfocus="this.style.borderColor='#1B4332'" onblur="this.style.borderColor='#e5e7eb'"></textarea>
+      </div>
+
+      <!-- Budget & Image -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:600; color:#374151; margin-bottom:6px;">Budget indicatif</label>
+          <input type="text" name="budget" placeholder="Ex : 25 000 - 50 000 FCFA"
+            style="width:100%; border:1px solid #e5e7eb; border-radius:10px; padding:10px 14px; font-size:0.9rem; outline:none; box-sizing:border-box;"
+            onfocus="this.style.borderColor='#1B4332'" onblur="this.style.borderColor='#e5e7eb'">
+          <p style="font-size:0.7rem; color:#9ca3af; margin:6px 0 0;">Un budget indicatif nous aide à adapter notre proposition</p>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:600; color:#374151; margin-bottom:6px;">Image de référence</label>
+          <label style="display:flex; align-items:center; gap:10px; border:2px dashed #e5e7eb; border-radius:10px; padding:10px 14px; cursor:pointer; transition:border-color 0.15s;" onmouseover="this.style.borderColor='#1B4332'" onmouseout="this.style.borderColor='#e5e7eb'">
+            <svg style="width:20px;height:20px;color:#9ca3af;flex-shrink:0;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span style="font-size:0.8rem; color:#6b7280;">Choisir une image</span>
+            <input type="file" name="reference_image" accept="image/*" style="display:none;" onchange="this.previousElementSibling.textContent = this.files[0]?.name || 'Choisir une image'">
+          </label>
+          <p style="font-size:0.7rem; color:#9ca3af; margin:6px 0 0;">Photo d'inspiration, style, ou exemple similaire</p>
+        </div>
+      </div>
+
+      <button type="submit"
+        style="background:#1B4332; color:white; border:none; padding:14px 32px; border-radius:12px; font-weight:700; font-size:1rem; cursor:pointer; transition:background 0.15s;"
+        onmouseover="this.style.background='#2d6a4f'" onmouseout="this.style.background='#1B4332'">
+        Envoyer ma demande sur mesure →
+      </button>
+
+      <p style="font-size:0.75rem; color:#9ca3af; text-align:center; margin:0;">
+        Nous vous répondrons dans les 48 heures pour discuter de votre projet et établir un devis.
+      </p>
+    </form>
+  </div>
+
+  <!-- Inspiration examples -->
+  <div style="margin-top:40px; padding:24px; background:#f9fafb; border-radius:16px; border:1px solid #f0f0f0;">
+    <h3 style="font-weight:700; color:#1a1a1a; margin:0 0 16px; font-size:0.95rem;">💡 Idées d'inspirations</h3>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px;">
+      {% for idea in "12345"|make_list %}
+      <div style="background:white; border-radius:10px; padding:12px; border:1px solid #f0f0f0; text-align:center;">
+        {% if forloop.counter == 1 %}🪑<p style="font-size:0.8rem; font-weight:600; color:#374151; margin:6px 0 2px;">Meubles</p><p style="font-size:0.7rem; color:#9ca3af; margin:0;">Tables, chaises, étagères en bois de récup.</p>
+        {% elif forloop.counter == 2 %}🖼️<p style="font-size:0.8rem; font-weight:600; color:#374151; margin:6px 0 2px;">Décoration murale</p><p style="font-size:0.7rem; color:#9ca3af; margin:0;">Cadres, tableaux, miroirs upcyclés</p>
+        {% elif forloop.counter == 3 %}💡<p style="font-size:0.8rem; font-weight:600; color:#374151; margin:6px 0 2px;">Luminaires</p><p style="font-size:0.7rem; color:#9ca3af; margin:0;">Lampes et abat-jours artisanaux</p>
+        {% elif forloop.counter == 4 %}🌱<p style="font-size:0.8rem; font-weight:600; color:#374151; margin:6px 0 2px;">Jardinières</p><p style="font-size:0.7rem; color:#9ca3af; margin:0;">Pots et jardinières en matières variées</p>
+        {% else %}🎁<p style="font-size:0.8rem; font-weight:600; color:#374151; margin:6px 0 2px;">Cadeaux uniques</p><p style="font-size:0.7rem; color:#9ca3af; margin:0;">Objets personnalisés pour offrir</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

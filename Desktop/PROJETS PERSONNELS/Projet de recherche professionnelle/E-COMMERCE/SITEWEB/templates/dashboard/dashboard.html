@@ -1,0 +1,201 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block dash_title %}Vue d'ensemble{% endblock %}
+{% block nav_home %}active{% endblock %}
+
+{% block extra_dash_head %}{% endblock %}
+
+{% block dash_content %}
+<!-- Top bar -->
+<div style="background:white; border-bottom:1px solid #f0f0f0; padding:16px 24px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:10;">
+  <div>
+    <h1 style="font-size:1.25rem; font-weight:700; color:#1a1a1a; margin:0;">Vue d'ensemble</h1>
+    <p style="color:#9ca3af; font-size:0.75rem; margin:0;">{% now "d F Y" %}</p>
+  </div>
+  <a href="/admin-dashboard/commandes/?status=pending" style="display:inline-flex; align-items:center; gap:8px; background:#fff7ed; border:1px solid #fed7aa; color:#c2410c; padding:8px 16px; border-radius:8px; font-size:0.8rem; font-weight:600; text-decoration:none;">
+    <span style="width:8px;height:8px;border-radius:50%;background:#f97316;display:inline-block;"></span>
+    {{ orders_pending }} en attente
+  </a>
+</div>
+
+<div style="padding:24px; display:flex; flex-direction:column; gap:24px;">
+  <!-- KPI Cards -->
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px;">
+    <div class="stat-card">
+      <p class="stat-label">CA Aujourd'hui</p>
+      <p class="stat-value" style="margin:8px 0 2px;">{{ revenue_today|floatformat:0 }}</p>
+      <p style="font-size:0.75rem; color:#9ca3af;">FCFA — {{ orders_today }} commande{{ orders_today|pluralize }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">CA Ce Mois</p>
+      <p class="stat-value" style="margin:8px 0 2px;">{{ revenue_month|floatformat:0 }}</p>
+      <p style="font-size:0.75rem; color:#9ca3af;">FCFA — {{ orders_month }} commande{{ orders_month|pluralize }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Visiteurs Aujourd'hui</p>
+      <p class="stat-value" style="margin:8px 0 2px;">{{ visitors_today }}</p>
+      <p style="font-size:0.75rem; color:#9ca3af;">{{ pageviews_today }} pages vues</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Taux de Conversion</p>
+      <p class="stat-value" style="margin:8px 0 2px;">{{ conversion_rate }}%</p>
+      <p style="font-size:0.75rem; color:#9ca3af;">{{ visitors_month }} visiteurs ce mois</p>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div style="display:grid; grid-template-columns:2fr 1fr; gap:16px;">
+    <div style="background:white; border-radius:16px; border:1px solid #f0f0f0; box-shadow:0 1px 3px rgba(0,0,0,0.06); padding:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="font-weight:700; color:#1a1a1a; font-size:0.95rem; margin:0;">Ventes — 30 derniers jours</h3>
+        <span style="font-size:0.75rem; color:#9ca3af; background:#f9fafb; padding:4px 10px; border-radius:999px;">FCFA</span>
+      </div>
+      <canvas id="salesChart" height="220"></canvas>
+    </div>
+    <div style="background:white; border-radius:16px; border:1px solid #f0f0f0; box-shadow:0 1px 3px rgba(0,0,0,0.06); padding:24px;">
+      <h3 style="font-weight:700; color:#1a1a1a; font-size:0.95rem; margin:0 0 16px;">Modes de paiement</h3>
+      {% if payment_labels %}
+      <canvas id="paymentChart" height="200"></canvas>
+      {% else %}
+      <div style="height:180px; display:flex; align-items:center; justify-content:center; text-align:center; color:#9ca3af; font-size:0.8rem;">
+        <div><div style="font-size:2.5rem;">💳</div><p style="margin-top:8px;">Aucun paiement<br>enregistré</p></div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Visitors + Top Products -->
+  <div style="display:grid; grid-template-columns:2fr 1fr; gap:16px;">
+    <div style="background:white; border-radius:16px; border:1px solid #f0f0f0; box-shadow:0 1px 3px rgba(0,0,0,0.06); padding:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="font-weight:700; color:#1a1a1a; font-size:0.95rem; margin:0;">Visiteurs — 30 derniers jours</h3>
+        <a href="/admin-dashboard/visiteurs/" style="font-size:0.75rem; color:#1B4332; font-weight:600; text-decoration:none;">Voir détails →</a>
+      </div>
+      <canvas id="visitorChart" height="180"></canvas>
+      <div style="display:flex; gap:16px; margin-top:16px; padding-top:16px; border-top:1px solid #f0f0f0;">
+        {% for ds in device_stats %}
+        <div style="text-align:center; flex:1;">
+          <p style="font-weight:700; font-size:1.2rem; color:#1a1a1a; margin:0;">{{ ds.count }}</p>
+          <p style="font-size:0.7rem; color:#9ca3af; text-transform:capitalize; margin:0;">{{ ds.device_type }}</p>
+        </div>
+        {% empty %}
+        <p style="color:#9ca3af; font-size:0.8rem;">Aucune donnée</p>
+        {% endfor %}
+      </div>
+    </div>
+    <div style="background:white; border-radius:16px; border:1px solid #f0f0f0; box-shadow:0 1px 3px rgba(0,0,0,0.06); padding:24px;">
+      <h3 style="font-weight:700; color:#1a1a1a; font-size:0.95rem; margin:0 0 16px;">Top 5 Produits</h3>
+      {% for p in top_products %}
+      <div style="display:flex; align-items:center; gap:12px; padding:8px 0; {% if not forloop.last %}border-bottom:1px solid #f9fafb;{% endif %}">
+        <span style="width:24px;height:24px;border-radius:50%;background:#F8F5EF;color:#1B4332;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">{{ forloop.counter }}</span>
+        <div style="flex:1; min-width:0;">
+          <p style="font-size:0.8rem; font-weight:600; color:#374151; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ p.product_name }}</p>
+          <p style="font-size:0.7rem; color:#9ca3af; margin:0;">{{ p.total_sold }} vendu{{ p.total_sold|pluralize }}</p>
+        </div>
+        <span style="font-size:0.8rem; font-weight:700; color:#1B4332; flex-shrink:0;">{{ p.revenue|floatformat:0 }}F</span>
+      </div>
+      {% empty %}
+      <div style="text-align:center; padding:24px; color:#9ca3af; font-size:0.8rem;"><div style="font-size:2rem;">📦</div>Aucune vente</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Recent Orders -->
+  <div style="background:white; border-radius:16px; border:1px solid #f0f0f0; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+    <div style="padding:16px 20px; border-bottom:1px solid #f0f0f0; display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-weight:700; color:#1a1a1a; font-size:0.95rem; margin:0;">Commandes récentes</h3>
+      <a href="/admin-dashboard/commandes/" style="font-size:0.75rem; color:#1B4332; font-weight:600; text-decoration:none;">Voir toutes →</a>
+    </div>
+    <table style="width:100%; border-collapse:collapse;" class="dash-table">
+      <thead><tr>
+        <th>N° Commande</th><th>Client</th><th>Téléphone</th><th>Mode paiement</th><th>Statut</th><th>Total</th><th>Date</th>
+      </tr></thead>
+      <tbody>
+        {% for order in recent_orders %}
+        <tr>
+          <td><a href="/admin-dashboard/commandes/{{ order.pk }}/" style="color:#1B4332; font-weight:600; text-decoration:none; font-family:monospace;">#{{ order.get_order_number_short }}</a></td>
+          <td>{{ order.shipping_name }}</td>
+          <td style="color:#6b7280;">{{ order.shipping_phone }}</td>
+          <td style="color:#6b7280;">{{ order.get_payment_method_display }}</td>
+          <td>
+            <span style="padding:3px 10px; border-radius:999px; font-size:0.7rem; font-weight:600;
+              {% if order.status == 'pending' %}background:#fff7ed;color:#c2410c;
+              {% elif order.status == 'processing' %}background:#eff6ff;color:#1d4ed8;
+              {% elif order.status == 'shipped' %}background:#f5f3ff;color:#7c3aed;
+              {% elif order.status == 'delivered' %}background:#f0fdf4;color:#166534;
+              {% else %}background:#fef2f2;color:#dc2626;{% endif %}">
+              {{ order.get_status_display }}
+            </span>
+          </td>
+          <td style="font-weight:700; color:#1B4332;">{{ order.total|floatformat:0 }} F</td>
+          <td style="color:#9ca3af; font-size:0.75rem;">{{ order.created_at|date:"d/m/Y H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align:center; padding:32px; color:#9ca3af;">Aucune commande</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Alerts Row -->
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px;">
+    <div style="background:white; border-radius:16px; border:1px solid #f0f0f0; padding:20px;">
+      <h3 style="font-weight:700; color:#1a1a1a; font-size:0.9rem; margin:0 0 12px; display:flex; align-items:center; gap:8px;">
+        <span style="width:8px;height:8px;border-radius:50%;background:#f97316;display:inline-block;"></span>
+        Alertes stock bas
+      </h3>
+      {% if low_stock %}
+      {% for p in low_stock|slice:":6" %}
+      <div style="display:flex; justify-content:space-between; font-size:0.8rem; padding:6px 0; {% if not forloop.last %}border-bottom:1px solid #f9fafb;{% endif %}">
+        <span style="color:#374151;">{{ p.name }}</span>
+        <span style="font-weight:700; {% if p.stock == 0 %}color:#ef4444;{% else %}color:#f97316;{% endif %}">{{ p.stock }} u.</span>
+      </div>
+      {% endfor %}
+      <a href="/admin-dashboard/inventaire/" style="display:block; text-align:center; margin-top:12px; font-size:0.75rem; color:#1B4332; font-weight:600; text-decoration:none;">Gérer l'inventaire →</a>
+      {% else %}
+      <p style="color:#16a34a; font-size:0.85rem; text-align:center; padding:16px;">✅ Tous les stocks sont OK</p>
+      {% endif %}
+    </div>
+
+    <div style="background:white; border-radius:16px; border:1px solid #f0f0f0; padding:20px;">
+      <h3 style="font-weight:700; color:#1a1a1a; font-size:0.9rem; margin:0 0 12px;">Messages non lus</h3>
+      {% if unread_contacts > 0 %}
+      <div style="text-align:center; padding:8px;">
+        <div style="font-size:2.5rem; font-weight:800; color:#C9A219;">{{ unread_contacts }}</div>
+        <div style="color:#6b7280; font-size:0.85rem;">message{{ unread_contacts|pluralize }} en attente</div>
+        <a href="/admin-dashboard/contacts/" style="display:inline-block; margin-top:12px; background:#C9A219; color:white; padding:8px 20px; border-radius:999px; font-size:0.8rem; font-weight:700; text-decoration:none;">Voir les messages</a>
+      </div>
+      {% else %}
+      <p style="color:#16a34a; font-size:0.85rem; text-align:center; padding:16px;">✅ Aucun message en attente</p>
+      {% endif %}
+    </div>
+
+    <div style="background:#1B4332; border-radius:16px; padding:20px; color:white;">
+      <h3 style="font-weight:700; font-size:0.9rem; margin:0 0 12px; color:white;">Stats totales</h3>
+      <div style="display:flex; flex-direction:column; gap:10px; font-size:0.85rem;">
+        <div style="display:flex; justify-content:space-between;"><span style="color:#86efac;">CA Total</span><span style="font-weight:700;">{{ revenue_total|floatformat:0 }} F</span></div>
+        <div style="display:flex; justify-content:space-between;"><span style="color:#86efac;">Commandes</span><span style="font-weight:700;">{{ orders_total }}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span style="color:#86efac;">Visiteurs (semaine)</span><span style="font-weight:700;">{{ visitors_week }}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span style="color:#86efac;">Visiteurs (mois)</span><span style="font-weight:700;">{{ visitors_month }}</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const goldColor = '#C9A219';
+  const greenColor = '#1B4332';
+  const salesCtx = document.getElementById('salesChart')?.getContext('2d');
+  if (salesCtx) {
+    new Chart(salesCtx, { type: 'line', data: { labels: {{ sales_labels|safe }}, datasets: [{ label: 'Ventes (FCFA)', data: {{ sales_data|safe }}, borderColor: goldColor, backgroundColor: 'rgba(201,162,25,0.1)', borderWidth: 2.5, fill: true, tension: 0.4, pointBackgroundColor: goldColor, pointRadius: 3 }] }, options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#f3f4f6' }, ticks: { callback: v => v.toLocaleString() + ' F' } }, x: { grid: { display: false } } } } });
+  }
+  const visitorCtx = document.getElementById('visitorChart')?.getContext('2d');
+  if (visitorCtx) {
+    new Chart(visitorCtx, { type: 'bar', data: { labels: {{ visitor_labels|safe }}, datasets: [{ label: 'Visiteurs', data: {{ visitor_data|safe }}, backgroundColor: 'rgba(27,67,50,0.15)', borderColor: greenColor, borderWidth: 1.5, borderRadius: 4 }] }, options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#f3f4f6' } }, x: { grid: { display: false } } } } });
+  }
+  const payCtx = document.getElementById('paymentChart')?.getContext('2d');
+  if (payCtx && {{ payment_data|safe }}.length > 0) {
+    const labels = { wave: 'Wave', orange_money: 'Orange Money', djamo: 'Djamo', paypal: 'PayPal', mastercard: 'Mastercard', cash: 'Livraison' };
+    new Chart(payCtx, { type: 'doughnut', data: { labels: {{ payment_labels|safe }}.map(l => labels[l]||l), datasets: [{ data: {{ payment_data|safe }}, backgroundColor: ['#3B82F6','#F97316','#8B5CF6','#0EA5E9','#EF4444','#22C55E'], borderWidth: 2, borderColor: '#fff' }] }, options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 8 } } } } });
+  }
+</script>
+{% endblock %}

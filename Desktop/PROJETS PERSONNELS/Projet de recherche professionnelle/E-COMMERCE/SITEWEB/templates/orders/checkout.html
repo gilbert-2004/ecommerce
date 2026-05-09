@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Paiement — SANKI DECO{% endblock %}
+
+{% block content %}
+<div class="bg-brand-cream py-8 border-b">
+  <div class="max-w-5xl mx-auto px-4">
+    <h1 class="text-3xl font-bold text-brand-green">Finaliser la commande</h1>
+  </div>
+</div>
+
+<div class="max-w-5xl mx-auto px-4 py-10">
+  <form method="post" class="grid lg:grid-cols-5 gap-8">
+    {% csrf_token %}
+    <!-- Left: Delivery + Payment -->
+    <div class="lg:col-span-3 space-y-6">
+      <!-- Delivery Info -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <h2 class="text-xl font-bold text-brand-green mb-5 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-brand-gold text-white text-sm font-bold flex items-center justify-center">1</span>
+          Informations de livraison
+        </h2>
+        <div class="space-y-4">
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Nom complet *</label>
+              <input type="text" name="name" required value="{% if user.is_authenticated %}{{ user.get_full_name }}{% endif %}" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Email *</label>
+              <input type="email" name="email" required value="{% if user.is_authenticated %}{{ user.email }}{% endif %}" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Téléphone (WhatsApp) *</label>
+            <input type="tel" name="phone" required value="{% if user.is_authenticated %}{{ user.profile.phone }}{% endif %}" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green" placeholder="+226 XX XX XX XX">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Adresse de livraison *</label>
+            <textarea name="address" rows="2" required class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green resize-none" placeholder="Quartier, rue, description du lieu...">{% if user.is_authenticated %}{{ user.profile.address }}{% endif %}</textarea>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Ville</label>
+            <input type="text" name="city" value="Ouagadougou" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Notes (optionnel)</label>
+            <textarea name="notes" rows="2" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green resize-none" placeholder="Instructions particulières..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Method -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <h2 class="text-xl font-bold text-brand-green mb-5 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-brand-gold text-white text-sm font-bold flex items-center justify-center">2</span>
+          Mode de paiement
+        </h2>
+        <div class="space-y-3">
+          <!-- Wave -->
+          <label class="flex items-center gap-4 p-4 border-2 border-gray-100 rounded-xl cursor-pointer hover:border-brand-green transition-colors has-[:checked]:border-brand-green has-[:checked]:bg-green-50">
+            <input type="radio" name="payment_method" value="wave" class="accent-brand-green w-5 h-5">
+            <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-xl flex-shrink-0">📱</div>
+            <div>
+              <p class="font-semibold text-gray-800">Wave</p>
+              <p class="text-xs text-gray-400">Paiement mobile Wave — commission 2-3.5%</p>
+            </div>
+          </label>
+
+          <!-- Orange Money / Maxit -->
+          <label class="flex items-center gap-4 p-4 border-2 border-gray-100 rounded-xl cursor-pointer hover:border-brand-green transition-colors has-[:checked]:border-brand-green has-[:checked]:bg-green-50">
+            <input type="radio" name="payment_method" value="orange_money" class="accent-brand-green w-5 h-5">
+            <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-xl flex-shrink-0">🟠</div>
+            <div>
+              <p class="font-semibold text-gray-800">Orange Money (Maxit)</p>
+              <p class="text-xs text-gray-400">Application Maxit Orange Burkina — commission 2-3.5%</p>
+            </div>
+          </label>
+
+          <!-- Djamo -->
+          <label class="flex items-center gap-4 p-4 border-2 border-gray-100 rounded-xl cursor-pointer hover:border-brand-green transition-colors has-[:checked]:border-brand-green has-[:checked]:bg-green-50">
+            <input type="radio" name="payment_method" value="djamo" class="accent-brand-green w-5 h-5">
+            <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-xl flex-shrink-0">💜</div>
+            <div>
+              <p class="font-semibold text-gray-800">Djamo</p>
+              <p class="text-xs text-gray-400">Carte virtuelle Djamo — commission 2-3%</p>
+            </div>
+          </label>
+
+          <!-- PayPal -->
+          <label class="flex items-center gap-4 p-4 border-2 border-gray-100 rounded-xl cursor-pointer hover:border-brand-green transition-colors has-[:checked]:border-brand-green has-[:checked]:bg-green-50">
+            <input type="radio" name="payment_method" value="paypal" class="accent-brand-green w-5 h-5">
+            <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-xl flex-shrink-0">🅿️</div>
+            <div>
+              <p class="font-semibold text-gray-800">PayPal</p>
+              <p class="text-xs text-gray-400">International — Europe, Canada (USD) — commission 3.5%</p>
+            </div>
+          </label>
+
+          <!-- Mastercard -->
+          <label class="flex items-center gap-4 p-4 border-2 border-gray-100 rounded-xl cursor-pointer hover:border-brand-green transition-colors has-[:checked]:border-brand-green has-[:checked]:bg-green-50">
+            <input type="radio" name="payment_method" value="mastercard" class="accent-brand-green w-5 h-5">
+            <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-xl flex-shrink-0">💳</div>
+            <div>
+              <p class="font-semibold text-gray-800">Mastercard / Visa</p>
+              <p class="text-xs text-gray-400">Carte bancaire internationale — commission 3-3.5%</p>
+            </div>
+          </label>
+
+          <!-- Cash on Delivery -->
+          <label class="flex items-center gap-4 p-4 border-2 border-gray-100 rounded-xl cursor-pointer hover:border-brand-green transition-colors has-[:checked]:border-brand-green has-[:checked]:bg-green-50">
+            <input type="radio" name="payment_method" value="cash" checked class="accent-brand-green w-5 h-5">
+            <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-xl flex-shrink-0">💵</div>
+            <div>
+              <p class="font-semibold text-gray-800">Paiement à la livraison</p>
+              <p class="text-xs text-gray-400">Espèces ou mobile money à la réception — 0% de commission</p>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Order Summary -->
+    <div class="lg:col-span-2">
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sticky top-24">
+        <h3 class="font-bold text-gray-800 text-lg mb-5 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-brand-gold text-white text-sm font-bold flex items-center justify-center">3</span>
+          Récapitulatif
+        </h3>
+        <div class="space-y-3">
+          {% for item in cart_items %}
+          <div class="flex justify-between text-sm py-2 border-b border-gray-50">
+            <div>
+              <p class="text-gray-700 font-medium">{{ item.product.name }}</p>
+              <p class="text-gray-400 text-xs">× {{ item.quantity }}</p>
+            </div>
+            <span class="font-semibold text-gray-700">{{ item.total|floatformat:0 }} FCFA</span>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="mt-4 space-y-2 text-sm">
+          <div class="flex justify-between text-gray-600">
+            <span>Sous-total</span>
+            <span class="font-medium">{{ subtotal|floatformat:0 }} FCFA</span>
+          </div>
+          <div class="flex justify-between text-gray-600">
+            <span>Livraison</span>
+            <span class="font-medium">{% if shipping_cost == 0 %}Gratuite{% else %}{{ shipping_cost|floatformat:0 }} FCFA{% endif %}</span>
+          </div>
+          <div class="border-t pt-3 flex justify-between font-bold text-lg">
+            <span>Total</span>
+            <span class="text-brand-green text-xl">{{ total|floatformat:0 }} FCFA</span>
+          </div>
+        </div>
+        <button type="submit" class="mt-6 w-full btn-gold flex items-center justify-center gap-2 py-4 rounded-xl font-bold text-base">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Confirmer la commande
+        </button>
+        <div class="mt-3 flex items-center justify-center gap-2 text-xs text-gray-400">
+          <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+          Paiement 100% sécurisé
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

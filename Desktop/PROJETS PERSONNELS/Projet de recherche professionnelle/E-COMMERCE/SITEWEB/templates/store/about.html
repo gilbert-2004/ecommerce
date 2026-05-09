@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}À propos — SANKI DECO{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section style="background: linear-gradient(135deg, #1B4332 0%, #2d6a4f 60%, #C9A219 100%); color:white; padding:80px 24px; text-align:center;">
+  <div style="max-width:720px; margin:0 auto;">
+    <span style="background:rgba(201,162,25,0.25); color:#fcd34d; padding:6px 18px; border-radius:999px; font-size:0.8rem; font-weight:600; letter-spacing:0.05em; display:inline-block; margin-bottom:20px;">♻ Upcycling artisanal au Burkina Faso</span>
+    <h1 style="font-size:clamp(2rem, 5vw, 3.5rem); font-weight:800; margin:0 0 20px; line-height:1.1;">L'art de donner une seconde vie aux matières</h1>
+    <p style="font-size:1.1rem; opacity:0.9; margin:0; line-height:1.7;">SANKI DECO transforme les déchets et matériaux récupérés en objets décoratifs uniques, alliant artisanat traditionnel burkinabè et design contemporain.</p>
+  </div>
+</section>
+
+<!-- Mission -->
+<section style="padding:80px 24px; background:white;">
+  <div style="max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;">
+    <div>
+      <span style="color:#C9A219; font-size:0.75rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;">Notre mission</span>
+      <h2 style="font-size:2rem; font-weight:800; color:#1a1a1a; margin:12px 0 20px; line-height:1.2;">Zéro déchet, 100% création</h2>
+      <p style="color:#6b7280; line-height:1.8; margin:0 0 16px;">Chaque pièce SANKI DECO est née d'un matériau qui aurait autrement fini dans une décharge. Nous collectons des bois de palettes, des tissus usagés, des métaux récupérés et bien d'autres matières pour les transformer en objets de décoration à la fois beaux et durables.</p>
+      <p style="color:#6b7280; line-height:1.8; margin:0 0 24px;">Notre démarche est simple : valoriser ce qui existe déjà, créer des emplois locaux et offrir des objets uniques qui racontent une histoire.</p>
+      <div style="display:flex; gap:32px;">
+        <div>
+          <p style="font-size:2rem; font-weight:800; color:#1B4332; margin:0;">100%</p>
+          <p style="color:#9ca3af; font-size:0.8rem; margin:0;">Matières récupérées</p>
+        </div>
+        <div>
+          <p style="font-size:2rem; font-weight:800; color:#C9A219; margin:0;">0 F</p>
+          <p style="color:#9ca3af; font-size:0.8rem; margin:0;">Coût matières premières</p>
+        </div>
+        <div>
+          <p style="font-size:2rem; font-weight:800; color:#1B4332; margin:0;">Local</p>
+          <p style="color:#9ca3af; font-size:0.8rem; margin:0;">Artisans burkinabè</p>
+        </div>
+      </div>
+    </div>
+    <div style="background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-radius:24px; padding:40px; text-align:center;">
+      <div style="font-size:5rem; margin-bottom:16px;">♻️</div>
+      <p style="font-size:1.2rem; font-weight:700; color:#1B4332; margin:0 0 8px;">Chaque objet a une histoire</p>
+      <p style="color:#6b7280; font-size:0.9rem; line-height:1.6; margin:0;">Du déchet à l'œuvre d'art — c'est la philosophie SANKI DECO</p>
+    </div>
+  </div>
+</section>
+
+<!-- Process -->
+<section style="padding:80px 24px; background:#F8F5EF;">
+  <div style="max-width:1100px; margin:0 auto;">
+    <div style="text-align:center; margin-bottom:48px;">
+      <span style="color:#C9A219; font-size:0.75rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;">Notre processus</span>
+      <h2 style="font-size:2rem; font-weight:800; color:#1a1a1a; margin:12px 0 0;">De la collecte à votre maison</h2>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:24px;">
+      {% for step in "1234"|make_list %}
+      <div style="background:white; border-radius:20px; padding:28px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+        <div style="width:52px; height:52px; border-radius:50%; background:#1B4332; color:white; font-size:1.3rem; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 16px;">{{ forloop.counter }}</div>
+        {% if forloop.counter == 1 %}
+        <div style="font-size:2rem; margin-bottom:12px;">🔍</div>
+        <h3 style="font-weight:700; color:#1a1a1a; margin:0 0 8px; font-size:1rem;">Collecte</h3>
+        <p style="color:#6b7280; font-size:0.85rem; line-height:1.6; margin:0;">Nous collectons des matériaux récupérés : palettes, bois de récupération, tissus usagés, métaux, bouteilles.</p>
+        {% elif forloop.counter == 2 %}
+        <div style="font-size:2rem; margin-bottom:12px;">✂️</div>
+        <h3 style="font-weight:700; color:#1a1a1a; margin:0 0 8px; font-size:1rem;">Tri & Préparation</h3>
+        <p style="color:#6b7280; font-size:0.85rem; line-height:1.6; margin:0;">Chaque matière est triée, nettoyée et préparée selon ses qualités intrinsèques.</p>
+        {% elif forloop.counter == 3 %}
+        <div style="font-size:2rem; margin-bottom:12px;">🛠️</div>
+        <h3 style="font-weight:700; color:#1a1a1a; margin:0 0 8px; font-size:1rem;">Création artisanale</h3>
+        <p style="color:#6b7280; font-size:0.85rem; line-height:1.6; margin:0;">Nos artisans burkinabè façonnent chaque pièce à la main, avec savoir-faire et créativité.</p>
+        {% else %}
+        <div style="font-size:2rem; margin-bottom:12px;">🏠</div>
+        <h3 style="font-weight:700; color:#1a1a1a; margin:0 0 8px; font-size:1rem;">Chez vous</h3>
+        <p style="color:#6b7280; font-size:0.85rem; line-height:1.6; margin:0;">L'objet unique rejoint votre intérieur, portant avec lui une histoire et un engagement écologique.</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Values -->
+<section style="padding:80px 24px; background:white;">
+  <div style="max-width:1100px; margin:0 auto;">
+    <div style="text-align:center; margin-bottom:48px;">
+      <span style="color:#C9A219; font-size:0.75rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;">Nos valeurs</span>
+      <h2 style="font-size:2rem; font-weight:800; color:#1a1a1a; margin:12px 0 0;">Ce qui nous guide</h2>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:24px;">
+      <div style="padding:28px; border-radius:20px; background:#f0fdf4; border:1px solid #bbf7d0;">
+        <div style="font-size:2.5rem; margin-bottom:16px;">🌿</div>
+        <h3 style="font-weight:700; color:#1B4332; margin:0 0 10px;">Durabilité</h3>
+        <p style="color:#374151; font-size:0.9rem; line-height:1.7; margin:0;">Chaque création réduit les déchets et leur impact environnemental. Nous prouvons que le beau peut aussi être responsable.</p>
+      </div>
+      <div style="padding:28px; border-radius:20px; background:#fff7ed; border:1px solid #fed7aa;">
+        <div style="font-size:2.5rem; margin-bottom:16px;">🤲</div>
+        <h3 style="font-weight:700; color:#c2410c; margin:0 0 10px;">Artisanat local</h3>
+        <p style="color:#374151; font-size:0.9rem; line-height:1.7; margin:0;">Nous valorisons le savoir-faire burkinabè et créons des opportunités pour les artisans locaux dans une économie circulaire.</p>
+      </div>
+      <div style="padding:28px; border-radius:20px; background:#eff6ff; border:1px solid #bfdbfe;">
+        <div style="font-size:2.5rem; margin-bottom:16px;">✨</div>
+        <h3 style="font-weight:700; color:#1d4ed8; margin:0 0 10px;">Unicité</h3>
+        <p style="color:#374151; font-size:0.9rem; line-height:1.7; margin:0;">Chaque pièce est unique. La nature des matières récupérées garantit que vous posséderez un objet qu'aucun autre n'a.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section style="padding:80px 24px; background:linear-gradient(135deg, #1B4332 0%, #2d6a4f 100%); text-align:center;">
+  <div style="max-width:600px; margin:0 auto;">
+    <h2 style="font-size:2rem; font-weight:800; color:white; margin:0 0 16px;">Rejoignez le mouvement</h2>
+    <p style="color:rgba(255,255,255,0.8); font-size:1rem; line-height:1.7; margin:0 0 32px;">Chaque achat chez SANKI DECO est un geste pour l'environnement et un soutien à l'artisanat burkinabè. Explorez notre catalogue ou commandez une création sur mesure.</p>
+    <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+      <a href="/catalogue/" style="display:inline-block; background:#C9A219; color:white; padding:14px 32px; border-radius:12px; font-weight:700; text-decoration:none; font-size:0.95rem;">Voir le catalogue</a>
+      <a href="/commande-sur-mesure/" style="display:inline-block; background:rgba(255,255,255,0.15); color:white; padding:14px 32px; border-radius:12px; font-weight:700; text-decoration:none; font-size:0.95rem; border:1px solid rgba(255,255,255,0.3);">Commander sur mesure</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

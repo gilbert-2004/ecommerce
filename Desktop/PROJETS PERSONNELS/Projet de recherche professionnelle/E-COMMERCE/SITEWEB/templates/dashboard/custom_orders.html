@@ -1,0 +1,103 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block dash_title %}Commandes Sur Mesure{% endblock %}
+{% block nav_custom %}active{% endblock %}
+
+{% block dash_content %}
+<div style="background:white; border-bottom:1px solid #f0f0f0; padding:16px 24px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:10;">
+  <div>
+    <h1 style="font-size:1.25rem; font-weight:700; color:#1a1a1a; margin:0;">Commandes Sur Mesure</h1>
+    <p style="color:#9ca3af; font-size:0.75rem; margin:0;">{{ custom_orders|length }} demande{{ custom_orders|length|pluralize }}</p>
+  </div>
+</div>
+
+<div style="padding:24px; display:flex; flex-direction:column; gap:20px;">
+
+  {% if custom_orders %}
+  <!-- Status summary pills -->
+  <div style="display:flex; flex-wrap:wrap; gap:10px;">
+    {% regroup custom_orders by get_status_display as status_groups %}
+    {% for group in status_groups %}
+    <span style="padding:6px 14px; border-radius:999px; font-size:0.75rem; font-weight:600; background:#f3f4f6; color:#374151;">
+      {{ group.grouper }} <span style="background:#e5e7eb; padding:1px 6px; border-radius:999px; margin-left:4px;">{{ group.list|length }}</span>
+    </span>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div style="display:flex; flex-direction:column; gap:16px;">
+    {% for order in custom_orders %}
+    <div style="background:white; border-radius:16px; border:1px solid #f0f0f0; box-shadow:0 1px 3px rgba(0,0,0,0.06); overflow:hidden;">
+      <div style="padding:16px 20px; display:flex; align-items:flex-start; gap:16px;">
+
+        <!-- Reference image or placeholder -->
+        <div style="flex-shrink:0;">
+          {% if order.reference_image %}
+          <img src="{{ order.reference_image.url }}" alt="Référence" style="width:80px; height:80px; object-fit:cover; border-radius:12px; border:1px solid #f0f0f0;">
+          {% else %}
+          <div style="width:80px; height:80px; border-radius:12px; background:#f9fafb; border:1px dashed #e5e7eb; display:flex; align-items:center; justify-content:center;">
+            <svg style="width:28px;height:28px;color:#d1d5db;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Main info -->
+        <div style="flex:1; min-width:0;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap;">
+            <strong style="color:#1a1a1a; font-size:0.95rem;">{{ order.name }}</strong>
+            <span style="padding:3px 10px; border-radius:999px; font-size:0.7rem; font-weight:600;
+              {% if order.status == 'pending' %}background:#fff7ed;color:#c2410c;
+              {% elif order.status == 'in_progress' %}background:#eff6ff;color:#1d4ed8;
+              {% elif order.status == 'ready' %}background:#f0fdf4;color:#166534;
+              {% elif order.status == 'delivered' %}background:#f0fdf4;color:#166534;
+              {% else %}background:#fef2f2;color:#dc2626;{% endif %}">
+              {{ order.get_status_display }}
+            </span>
+            <span style="color:#9ca3af; font-size:0.75rem; margin-left:auto;">{{ order.created_at|date:"d/m/Y H:i" }}</span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.8rem; margin-bottom:10px;">
+            <div><span style="color:#9ca3af;">Email : </span><a href="mailto:{{ order.email }}" style="color:#1B4332; text-decoration:none;">{{ order.email }}</a></div>
+            <div><span style="color:#9ca3af;">Téléphone : </span><a href="tel:{{ order.phone }}" style="color:#374151;">{{ order.phone }}</a></div>
+            {% if order.budget %}<div><span style="color:#9ca3af;">Budget : </span><strong>{{ order.budget }}</strong></div>{% endif %}
+          </div>
+
+          <div style="background:#f9fafb; border-radius:8px; padding:10px 14px; margin-bottom:10px;">
+            <p style="font-size:0.8rem; color:#374151; margin:0; line-height:1.6;">{{ order.description }}</p>
+          </div>
+
+          {% if order.admin_notes %}
+          <div style="background:#f0fdf4; border-radius:8px; padding:10px 14px; margin-bottom:10px;">
+            <p style="font-size:0.7rem; font-weight:600; color:#166534; margin:0 0 4px;">Notes admin :</p>
+            <p style="font-size:0.8rem; color:#374151; margin:0;">{{ order.admin_notes }}</p>
+          </div>
+          {% endif %}
+
+          <!-- Update status form -->
+          <form method="post" action="/admin/store/customorderrequest/{{ order.pk }}/change/" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <a href="/admin/store/customorderrequest/{{ order.pk }}/change/" style="padding:6px 14px; border-radius:8px; background:#1B4332; color:white; font-size:0.75rem; font-weight:600; text-decoration:none;">
+              Gérer dans l'admin →
+            </a>
+            {% if order.email %}
+            <a href="mailto:{{ order.email }}?subject=Votre commande sur mesure SANKI DECO" style="padding:6px 14px; border-radius:8px; background:#eff6ff; color:#1d4ed8; font-size:0.75rem; font-weight:600; text-decoration:none;">
+              Répondre par email
+            </a>
+            {% endif %}
+            {% if order.phone %}
+            <a href="tel:{{ order.phone }}" style="padding:6px 14px; border-radius:8px; background:#f0fdf4; color:#166534; font-size:0.75rem; font-weight:600; text-decoration:none;">
+              Appeler
+            </a>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div style="background:white; border-radius:16px; border:1px solid #f0f0f0; padding:64px; text-align:center;">
+      <div style="font-size:3rem; margin-bottom:12px;">🎨</div>
+      <p style="color:#374151; font-weight:600; margin:0 0 6px;">Aucune commande sur mesure</p>
+      <p style="color:#9ca3af; font-size:0.875rem; margin:0;">Les demandes de créations personnalisées apparaîtront ici.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

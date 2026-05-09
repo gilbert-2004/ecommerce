@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\Dell\\\\Desktop\\\\PROJETS PERSONNELS\\\\Projet de recherche professionnelle\\\\E-COMMERCE\\\\SITEWEB\" -Recurse -Force)",
+      "Bash(Select-Object FullName)",
+      "Bash(Sort-Object FullName)",
+      "Bash(python manage.py startapp store)",
+      "Bash(python manage.py startapp orders)",
+      "Bash(python manage.py startapp payments)",
+      "Bash(python manage.py startapp accounts)",
+      "Bash(python manage.py startapp dashboard)",
+      "Bash(New-Item -ItemType Directory -Force -Path \"templates\\\\store\",\"templates\\\\orders\",\"templates\\\\accounts\",\"templates\\\\dashboard\",\"templates\\\\payments\",\"static\\\\css\",\"static\\\\js\",\"static\\\\images\",\"media\\\\products\")",
+      "Bash(Out-Null)",
+      "Bash(cd \"c:\\\\Users\\\\Dell\\\\Desktop\\\\PROJETS PERSONNELS\\\\Projet de recherche professionnelle\\\\E-COMMERCE\\\\SITEWEB\" && mkdir -p templates/store templates/orders templates/accounts templates/dashboard templates/payments static/css static/js static/images media/products && echo \"Directories created\")",
+      "Bash(python manage.py makemigrations)"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\Dell\\Desktop\\PROJETS PERSONNELS\\Projet de recherche professionnelle\\E-COMMERCE\\SITEWEB\\templates"
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block dash_title %}Commande #{{ order.get_order_number_short }}{% endblock %}
+{% block nav_orders %}active{% endblock %}
+
+{% block dash_content %}
+<div style="background:white; border-bottom:1px solid #f0f0f0; padding:16px 24px; display:flex; align-items:center; gap:16px; position:sticky; top:0; z-index:10;">
+  <a href="/admin-dashboard/commandes/" style="color:#6b7280; font-size:0.85rem; text-decoration:none;">← Commandes</a>
+  <h1 style="font-size:1.25rem; font-weight:700; color:#1a1a1a; margin:0;">Commande #{{ order.get_order_number_short }}</h1>
+  <span style="padding:4px 12px; border-radius:999px; font-size:0.75rem; font-weight:600;
+    {% if order.status == 'pending' %}background:#fff7ed;color:#c2410c;
+    {% elif order.status == 'delivered' %}background:#f0fdf4;color:#166534;
+    {% else %}background:#eff6ff;color:#1d4ed8;{% endif %}">
+    {{ order.get_status_display }}
+  </span>
+</div>
+
+<div style="padding:24px; display:flex; flex-direction:column; gap:20px;">
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+    <!-- Client Info -->
+    <div style="background:white; border-radius:16px; border:1px solid #f0f0f0; padding:20px;">
+      <h3 style="font-weight:700; color:#1a1a1a; margin:0 0 16px; font-size:0.95rem;">Informations client</h3>
+      <div style="display:flex; flex-direction:column; gap:10px; font-size:0.875rem;">
+        <div style="display:flex; gap:12px;"><span style="color:#9ca3af; width:80px; flex-shrink:0;">Nom</span><strong>{{ order.shipping_name }}</strong></div>
+        <div style="display:flex; gap:12px;"><span style="color:#9ca3af; width:80px; flex-shrink:0;">Email</span><a href="mailto:{{ order.shipping_email }}" style="color:#1B4332;">{{ order.shipping_email }}</a></div>
+        <div style="display:flex; gap:12px;"><span style="color:#9ca3af; width:80px; flex-shrink:0;">Téléphone</span><a href="tel:{{ order.shipping_phone }}" style="color:#1B4332;">{{ order.shipping_phone }}</a></div>
+        <div style="display:flex; gap:12px;"><span style="color:#9ca3af; width:80px; flex-shrink:0;">Adresse</span><span>{{ order.shipping_address }}, {{ order.shipping_city }}</span></div>
+        {% if order.notes %}<div style="display:flex; gap:12px;"><span style="color:#9ca3af; width:80px; flex-shrink:0;">Notes</span><em style="color:#6b7280;">{{ order.notes }}</em></div>{% endif %}
+      </div>
+    </div>
+
+    <!-- Update Status -->
+    <div style="background:white; border-radius:16px; border:1px solid #f0f0f0; padding:20px;">
+      <h3 style="font-weight:700; color:#1a1a1a; margin:0 0 16px; font-size:0.95rem;">Mettre à jour le statut</h3>
+      <form method="post" style="display:flex; flex-direction:column; gap:10px;">
+        {% csrf_token %}
+        <select name="status" style="border:1px solid #e5e7eb; border-radius:8px; padding:10px; font-size:0.875rem; outline:none;">
+          {% for val, label in order.STATUS_CHOICES %}
+          <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" style="background:#C9A219; color:white; padding:10px; border-radius:8px; font-weight:700; border:none; cursor:pointer; font-size:0.875rem;">Mettre à jour</button>
+      </form>
+      <div style="margin-top:16px; padding:12px; background:#f9fafb; border-radius:8px; font-size:0.8rem;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="color:#9ca3af;">Mode paiement</span><strong>{{ order.get_payment_method_display }}</strong></div>
+        <div style="display:flex; justify-content:space-between;"><span style="color:#9ca3af;">Statut paiement</span>
+          <span style="font-weight:600; {% if order.payment_status == 'paid' %}color:#166534;{% else %}color:#c2410c;{% endif %}">{{ order.get_payment_status_display }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Items -->
+  <div style="background:white; border-radius:16px; border:1px solid #f0f0f0; padding:20px;">
+    <h3 style="font-weight:700; color:#1a1a1a; margin:0 0 16px; font-size:0.95rem;">Articles commandés</h3>
+    <table style="width:100%; border-collapse:collapse;" class="dash-table">
+      <thead><tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for item in order.items.all %}
+        <tr>
+          <td style="font-weight:600;">{{ item.product_name }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>{{ item.price|floatformat:0 }} FCFA</td>
+          <td style="font-weight:700; color:#1B4332;">{{ item.total|floatformat:0 }} FCFA</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr style="background:#f9fafb;">
+          <td colspan="3" style="padding:12px 20px; font-weight:600; text-align:right;">Sous-total</td>
+          <td style="padding:12px 20px; font-weight:700;">{{ order.subtotal|floatformat:0 }} FCFA</td>
+        </tr>
+        <tr style="background:#f9fafb;">
+          <td colspan="3" style="padding:4px 20px 4px; font-weight:600; text-align:right;">Livraison</td>
+          <td style="padding:4px 20px; font-weight:700;">{% if order.shipping_cost == 0 %}Gratuite{% else %}{{ order.shipping_cost|floatformat:0 }} FCFA{% endif %}</td>
+        </tr>
+        <tr style="background:#1B4332; color:white;">
+          <td colspan="3" style="padding:14px 20px; font-weight:700; text-align:right; font-size:1rem;">TOTAL</td>
+          <td style="padding:14px 20px; font-weight:800; font-size:1.1rem;">{{ order.total|floatformat:0 }} FCFA</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+{% endblock %}

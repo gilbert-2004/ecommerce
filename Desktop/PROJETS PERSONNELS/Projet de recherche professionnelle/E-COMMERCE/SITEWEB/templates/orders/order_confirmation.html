@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Commande confirmée — SANKI DECO{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-16 text-center">
+  <div class="bg-white rounded-3xl shadow-xl border border-gray-100 p-12">
+    <div class="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-6">
+      <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+      </svg>
+    </div>
+    <h1 class="text-3xl font-bold text-brand-green mb-3">Commande confirmée !</h1>
+    <p class="text-gray-500 text-lg mb-2">Merci pour votre achat, {{ order.shipping_name }} !</p>
+    <p class="text-brand-gold font-bold text-xl">N° {{ order.get_order_number_short }}</p>
+
+    <div class="bg-brand-cream rounded-2xl p-6 mt-8 text-left space-y-4">
+      <h3 class="font-bold text-gray-800">Détails de la commande</h3>
+      {% for item in order.items.all %}
+      <div class="flex justify-between text-sm">
+        <span class="text-gray-600">{{ item.product_name }} × {{ item.quantity }}</span>
+        <span class="font-semibold">{{ item.total|floatformat:0 }} FCFA</span>
+      </div>
+      {% endfor %}
+      <div class="border-t pt-3 flex justify-between font-bold">
+        <span>Total payé</span>
+        <span class="text-brand-green text-lg">{{ order.total|floatformat:0 }} FCFA</span>
+      </div>
+    </div>
+
+    <div class="mt-6 bg-blue-50 rounded-xl p-5 text-left">
+      <h4 class="font-bold text-gray-800 mb-3">Prochaines étapes</h4>
+      {% if order.payment_method == "cash" %}
+      <p class="text-sm text-gray-600">💵 Vous avez choisi le paiement à la livraison. Préparez <strong>{{ order.total|floatformat:0 }} FCFA</strong> en espèces ou mobile money lors de la réception.</p>
+      {% else %}
+      <p class="text-sm text-gray-600">✅ Paiement {{ order.get_payment_method_display }} en cours de traitement. Vous recevrez une confirmation par email.</p>
+      {% endif %}
+      <p class="text-sm text-gray-600 mt-2">📱 Nous vous contacterons au <strong>{{ order.shipping_phone }}</strong> pour coordonner la livraison.</p>
+      <p class="text-sm text-gray-600 mt-2">📧 Un récapitulatif sera envoyé à <strong>{{ order.shipping_email }}</strong>.</p>
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-4 mt-8">
+      <a href="/catalogue/" class="btn-gold px-8 py-3 rounded-full font-bold">Continuer mes achats</a>
+      {% if user.is_authenticated %}
+      <a href="/mon-compte/commandes/" class="btn-green px-8 py-3 rounded-full font-bold">Mes commandes</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

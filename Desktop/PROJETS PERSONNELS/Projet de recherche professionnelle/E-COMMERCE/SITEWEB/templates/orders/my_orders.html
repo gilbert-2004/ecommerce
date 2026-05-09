@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Mes Commandes — SANKI DECO{% endblock %}
+
+{% block content %}
+<div style="max-width:900px; margin:0 auto; padding:40px 24px;">
+  <div style="margin-bottom:32px;">
+    <h1 style="font-size:1.75rem; font-weight:800; color:#1a1a1a; margin:0 0 6px;">Mes commandes</h1>
+    <p style="color:#6b7280; margin:0;">{{ orders|length }} commande{{ orders|length|pluralize }} passée{{ orders|length|pluralize }}</p>
+  </div>
+
+  {% if orders %}
+  <div style="display:flex; flex-direction:column; gap:16px;">
+    {% for order in orders %}
+    <div style="background:white; border-radius:16px; border:1px solid #f0f0f0; box-shadow:0 1px 4px rgba(0,0,0,0.06); overflow:hidden;">
+      <!-- Order header -->
+      <div style="padding:16px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #f9fafb; flex-wrap:wrap; gap:12px;">
+        <div style="display:flex; align-items:center; gap:16px;">
+          <span style="font-family:monospace; font-weight:700; color:#1B4332; font-size:0.95rem;">#{{ order.get_order_number_short }}</span>
+          <span style="padding:4px 12px; border-radius:999px; font-size:0.7rem; font-weight:600;
+            {% if order.status == 'pending' %}background:#fff7ed;color:#c2410c;
+            {% elif order.status == 'processing' %}background:#eff6ff;color:#1d4ed8;
+            {% elif order.status == 'shipped' %}background:#f5f3ff;color:#7c3aed;
+            {% elif order.status == 'delivered' %}background:#f0fdf4;color:#166534;
+            {% else %}background:#fef2f2;color:#dc2626;{% endif %}">
+            {{ order.get_status_display }}
+          </span>
+          <span style="padding:4px 12px; border-radius:999px; font-size:0.7rem; font-weight:600;
+            {% if order.payment_status == 'paid' %}background:#f0fdf4;color:#166534;
+            {% else %}background:#fff7ed;color:#c2410c;{% endif %}">
+            {% if order.payment_status == 'paid' %}✓ Payé{% else %}En attente de paiement{% endif %}
+          </span>
+        </div>
+        <div style="display:flex; align-items:center; gap:16px;">
+          <span style="color:#9ca3af; font-size:0.8rem;">{{ order.created_at|date:"d/m/Y à H:i" }}</span>
+          <span style="font-weight:800; color:#1B4332; font-size:1rem;">{{ order.total|floatformat:0 }} FCFA</span>
+        </div>
+      </div>
+
+      <!-- Order items summary -->
+      <div style="padding:16px 20px;">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          {% for item in order.items.all %}
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.875rem;">
+            <span style="color:#374151;">{{ item.quantity }}× {{ item.product_name }}</span>
+            <span style="color:#6b7280;">{{ item.total|floatformat:0 }} FCFA</span>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Shipping & total breakdown -->
+        <div style="margin-top:12px; padding-top:12px; border-top:1px solid #f9fafb; display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; color:#9ca3af;">
+          <span>Livraison : {% if order.shipping_cost == 0 %}Gratuite{% else %}{{ order.shipping_cost|floatformat:0 }} FCFA{% endif %}</span>
+          <span>{{ order.get_payment_method_display }}</span>
+        </div>
+      </div>
+
+      <!-- Footer with address & status details -->
+      <div style="padding:12px 20px; background:#f9fafb; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <p style="font-size:0.8rem; color:#6b7280; margin:0;">
+          📍 {{ order.shipping_address }}, {{ order.shipping_city }}
+        </p>
+        <div style="display:flex; gap:10px; align-items:center;">
+          {% if order.status == 'pending' %}
+          <span style="font-size:0.75rem; color:#c2410c;">Votre commande est en cours de traitement</span>
+          {% elif order.status == 'processing' %}
+          <span style="font-size:0.75rem; color:#1d4ed8;">Préparation en cours</span>
+          {% elif order.status == 'shipped' %}
+          <span style="font-size:0.75rem; color:#7c3aed;">Votre commande est en route !</span>
+          {% elif order.status == 'delivered' %}
+          <span style="font-size:0.75rem; color:#166534;">✓ Livrée avec succès</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <!-- Empty state -->
+  <div style="background:white; border-radius:20px; border:1px solid #f0f0f0; padding:80px 40px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+    <div style="font-size:4rem; margin-bottom:16px;">📦</div>
+    <h2 style="font-size:1.3rem; font-weight:700; color:#1a1a1a; margin:0 0 8px;">Aucune commande pour l'instant</h2>
+    <p style="color:#6b7280; margin:0 0 28px; font-size:0.9rem;">Découvrez notre collection d'objets décoratifs upcyclés, créés par des artisans burkinabè.</p>
+    <a href="/catalogue/" style="display:inline-block; background:#1B4332; color:white; padding:14px 32px; border-radius:12px; font-weight:700; text-decoration:none; font-size:0.95rem;">
+      Explorer le catalogue →
+    </a>
+  </div>
+  {% endif %}
+
+  <!-- Navigation -->
+  <div style="margin-top:24px; display:flex; justify-content:space-between; align-items:center;">
+    <a href="/catalogue/" style="color:#1B4332; text-decoration:none; font-size:0.875rem; font-weight:600;">← Continuer mes achats</a>
+    <a href="/profil/" style="color:#6b7280; text-decoration:none; font-size:0.875rem;">Mon profil</a>
+  </div>
+</div>
+{% endblock %}

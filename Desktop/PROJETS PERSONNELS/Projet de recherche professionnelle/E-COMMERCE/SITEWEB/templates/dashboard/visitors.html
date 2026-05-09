@@ -1,0 +1,63 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block dash_title %}Visiteurs & Analytics{% endblock %}
+{% block nav_visitors %}active{% endblock %}
+
+{% block dash_content %}
+<div style="background:white; border-bottom:1px solid #f0f0f0; padding:16px 24px; position:sticky; top:0; z-index:10;">
+  <h1 style="font-size:1.25rem; font-weight:700; color:#1a1a1a; margin:0;">Visiteurs & Analytics</h1>
+  <p style="color:#9ca3af; font-size:0.75rem; margin:0;">Suivi des visites en temps réel</p>
+</div>
+
+<div style="padding:24px; display:flex; flex-direction:column; gap:20px;">
+  <!-- Device Stats -->
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px;">
+    {% for ds in device_stats %}
+    <div class="stat-card">
+      <p class="stat-label">{{ ds.device_type|capfirst }}</p>
+      <p class="stat-value" style="margin:8px 0;">{{ ds.count }}</p>
+      <p style="font-size:0.75rem; color:#9ca3af;">visites cette semaine</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Top Pages -->
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+    <div style="background:white; border-radius:16px; border:1px solid #f0f0f0; padding:20px;">
+      <h3 style="font-weight:700; color:#1a1a1a; margin:0 0 16px; font-size:0.95rem;">Pages les plus visitées (7 jours)</h3>
+      {% for page in top_pages %}
+      <div style="display:flex; align-items:center; gap:12px; padding:8px 0; {% if not forloop.last %}border-bottom:1px solid #f9fafb;{% endif %}">
+        <span style="width:24px; height:24px; border-radius:6px; background:#F8F5EF; color:#1B4332; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0;">{{ forloop.counter }}</span>
+        <div style="flex:1; min-width:0;">
+          <p style="font-size:0.8rem; font-weight:600; color:#374151; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ page.page_path }}</p>
+        </div>
+        <span style="font-size:0.85rem; font-weight:700; color:#1B4332; flex-shrink:0; background:#f0fdf4; padding:2px 10px; border-radius:999px;">{{ page.count }}</span>
+      </div>
+      {% empty %}
+      <p style="color:#9ca3af; text-align:center; padding:20px; font-size:0.85rem;">Aucune donnée cette semaine</p>
+      {% endfor %}
+    </div>
+
+    <!-- Recent Sessions -->
+    <div style="background:white; border-radius:16px; border:1px solid #f0f0f0; padding:20px;">
+      <h3 style="font-weight:700; color:#1a1a1a; margin:0 0 16px; font-size:0.95rem;">Dernières visites</h3>
+      <div style="overflow-y:auto; max-height:350px;">
+        {% for session in sessions|slice:":20" %}
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; {% if not forloop.last %}border-bottom:1px solid #f9fafb;{% endif %}">
+          <div style="width:8px; height:8px; border-radius:50%; background:
+            {% if session.device_type == 'mobile' %}#3b82f6
+            {% elif session.device_type == 'desktop' %}#10b981
+            {% else %}#f59e0b{% endif %}; flex-shrink:0;"></div>
+          <div style="flex:1; min-width:0;">
+            <p style="font-size:0.75rem; font-weight:600; color:#374151; margin:0;">{{ session.ip_address|default:"Anonyme" }}</p>
+            <p style="font-size:0.7rem; color:#9ca3af; margin:0;">{{ session.device_type }} — {{ session.page_count }} page{{ session.page_count|pluralize }}</p>
+          </div>
+          <span style="font-size:0.7rem; color:#9ca3af; flex-shrink:0;">{{ session.visited_at|date:"d/m H:i" }}</span>
+        </div>
+        {% empty %}
+        <p style="color:#9ca3af; text-align:center; font-size:0.85rem;">Aucune visite enregistrée</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

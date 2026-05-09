@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% block title %}SANKI DECO — Décoration Upcycling Burkina Faso{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-gradient min-h-[92vh] flex items-center relative overflow-hidden">
+  <div class="absolute inset-0 opacity-10">
+    <div class="absolute top-20 left-10 w-64 h-64 rounded-full bg-brand-gold"></div>
+    <div class="absolute bottom-10 right-10 w-96 h-96 rounded-full bg-white"></div>
+    <div class="absolute top-1/2 left-1/2 w-32 h-32 rounded-full bg-brand-gold-light transform -translate-x-1/2 -translate-y-1/2"></div>
+  </div>
+  <div class="max-w-7xl mx-auto px-4 py-20 relative z-10">
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+      <div>
+        <div class="inline-flex items-center gap-2 bg-brand-gold/20 border border-brand-gold/40 text-brand-gold-light px-4 py-2 rounded-full text-sm font-semibold mb-6">
+          <span>🌿</span> Artisanat Burkinabè Authentique
+        </div>
+        <h1 class="text-4xl md:text-6xl font-bold text-white leading-tight mb-6">
+          Transformer le<br>
+          <span class="text-brand-gold">déchet</span> en<br>
+          œuvre d'art
+        </h1>
+        <p class="text-green-200 text-lg leading-relaxed mb-8 max-w-lg">
+          Chaque pièce SANKI DECO est unique, fabriquée à la main à Ouagadougou. Pneus recyclés, bouteilles réutilisées — des créations qui racontent une histoire.
+        </p>
+        <div class="flex flex-wrap gap-4">
+          <a href="/catalogue/" class="btn-gold inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            Découvrir la boutique
+          </a>
+          <a href="/commande-sur-mesure/" class="inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold text-lg border-2 border-white text-white hover:bg-white hover:text-brand-green transition-all">
+            Sur mesure
+          </a>
+        </div>
+        <div class="flex gap-8 mt-10">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-brand-gold">100%</div>
+            <div class="text-green-300 text-xs mt-1">Matériaux recyclés</div>
+          </div>
+          <div class="text-center">
+            <div class="text-3xl font-bold text-brand-gold">0 FCFA</div>
+            <div class="text-green-300 text-xs mt-1">Matières premières</div>
+          </div>
+          <div class="text-center">
+            <div class="text-3xl font-bold text-brand-gold">∞</div>
+            <div class="text-green-300 text-xs mt-1">Pièces uniques</div>
+          </div>
+        </div>
+      </div>
+      <div class="hidden md:block">
+        <div class="relative">
+          <div class="w-80 h-80 mx-auto rounded-full bg-brand-gold/20 border-2 border-brand-gold/30 flex items-center justify-center">
+            <div class="w-64 h-64 rounded-full bg-brand-gold/30 flex items-center justify-center">
+              <div class="w-48 h-48 rounded-full bg-brand-gold/20 flex items-center justify-center text-center p-6">
+                <div>
+                  <div class="text-6xl mb-2">♻️</div>
+                  <p class="text-white font-bold text-sm">Upcycling<br>Créatif</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="absolute -top-4 -right-4 bg-white rounded-2xl shadow-xl p-4">
+            <div class="text-brand-green font-bold text-sm">Livraison</div>
+            <div class="text-gray-500 text-xs">Ouagadougou & région</div>
+          </div>
+          <div class="absolute -bottom-4 -left-4 bg-brand-gold rounded-2xl shadow-xl p-4">
+            <div class="text-white font-bold text-sm">SIAO 2026</div>
+            <div class="text-yellow-100 text-xs">Participons en Novembre</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories Strip -->
+<section class="bg-brand-cream py-10 border-b">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="/catalogue/" class="px-5 py-2 rounded-full border-2 border-brand-green text-brand-green font-semibold text-sm hover:bg-brand-green hover:text-white transition-all">
+        Tous les produits
+      </a>
+      {% for cat in categories %}
+      <a href="/catalogue/?categorie={{ cat.slug }}" class="px-5 py-2 rounded-full border border-gray-300 text-gray-600 text-sm hover:border-brand-green hover:text-brand-green transition-all">
+        {{ cat.name }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="py-20 max-w-7xl mx-auto px-4">
+  <div class="flex items-end justify-between mb-10">
+    <div>
+      <h2 class="text-3xl font-bold text-brand-green section-title">Nos Créations Phares</h2>
+      <p class="text-gray-500 mt-4 max-w-xl">Chaque pièce est unique, fabriquée à la main avec des matériaux 100% récupérés.</p>
+    </div>
+    <a href="/catalogue/" class="hidden md:inline-flex items-center gap-2 text-brand-green font-semibold hover:text-brand-gold transition-colors">
+      Voir tout
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+
+  {% if featured %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    {% for product in featured %}
+    <div class="bg-white rounded-2xl overflow-hidden shadow-sm card-hover border border-gray-100">
+      <a href="{{ product.get_absolute_url }}">
+        <div class="aspect-square bg-brand-cream relative overflow-hidden">
+          {% with img=product.get_primary_image %}
+          {% if img %}
+          <img src="{{ img.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+          {% else %}
+          <div class="w-full h-full flex items-center justify-center">
+            <div class="text-center">
+              <div class="text-5xl mb-2">♻️</div>
+              <span class="text-gray-400 text-sm">Photo bientôt</span>
+            </div>
+          </div>
+          {% endif %}
+          {% endwith %}
+          {% if product.is_featured %}
+          <span class="absolute top-3 left-3 bg-brand-gold text-white text-xs font-bold px-2 py-1 rounded-full">En vedette</span>
+          {% endif %}
+          {% if product.stock <= 3 and not product.is_custom_order %}
+          <span class="absolute top-3 right-3 bg-red-500 text-white text-xs px-2 py-1 rounded-full">{{ product.stock_status }}</span>
+          {% endif %}
+        </div>
+      </a>
+      <div class="p-4">
+        <p class="text-xs text-brand-gold font-semibold uppercase tracking-wider">{{ product.category.name }}</p>
+        <h3 class="font-semibold text-gray-800 mt-1 hover:text-brand-green transition-colors">
+          <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+        </h3>
+        <p class="text-gray-500 text-sm mt-1 line-clamp-2">{{ product.description|truncatechars:80 }}</p>
+        <div class="flex items-center justify-between mt-4">
+          <div>
+            <span class="text-2xl font-bold text-brand-green">{{ product.price|floatformat:0 }}</span>
+            <span class="text-gray-400 text-sm ml-1">FCFA</span>
+          </div>
+          <a href="/panier/ajouter/{{ product.pk }}/" class="btn-gold text-sm font-semibold px-4 py-2 rounded-full flex items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Ajouter
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-20 text-gray-400">
+    <div class="text-6xl mb-4">🛍️</div>
+    <p class="text-lg font-semibold text-gray-500">Les produits seront bientôt disponibles</p>
+    <p class="text-sm mt-2">L'admin peut ajouter des produits via le <a href="/admin/" class="text-brand-green underline">panneau admin</a></p>
+  </div>
+  {% endif %}
+
+  <div class="text-center mt-8 md:hidden">
+    <a href="/catalogue/" class="btn-green inline-flex items-center gap-2 px-8 py-3 rounded-full font-semibold">
+      Voir tous les produits
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</section>
+
+<!-- About / Mission -->
+<section class="bg-brand-green py-20">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="grid md:grid-cols-2 gap-16 items-center">
+      <div class="grid grid-cols-2 gap-4">
+        <div class="bg-brand-gold/20 rounded-2xl p-6 text-center">
+          <div class="text-4xl mb-3">🔄</div>
+          <div class="text-white font-bold text-lg">Upcycling</div>
+          <p class="text-green-300 text-sm mt-2">Transformation créative de matériaux de récupération</p>
+        </div>
+        <div class="bg-white/10 rounded-2xl p-6 text-center">
+          <div class="text-4xl mb-3">🤝</div>
+          <div class="text-white font-bold text-lg">Artisanat</div>
+          <p class="text-green-300 text-sm mt-2">Chaque pièce fabriquée à la main à Ouagadougou</p>
+        </div>
+        <div class="bg-white/10 rounded-2xl p-6 text-center">
+          <div class="text-4xl mb-3">🌍</div>
+          <div class="text-white font-bold text-lg">Éco-responsable</div>
+          <p class="text-green-300 text-sm mt-2">Zéro déchet, économie circulaire</p>
+        </div>
+        <div class="bg-brand-gold/20 rounded-2xl p-6 text-center">
+          <div class="text-4xl mb-3">✨</div>
+          <div class="text-white font-bold text-lg">Unique</div>
+          <p class="text-green-300 text-sm mt-2">Pas de deux créations identiques</p>
+        </div>
+      </div>
+      <div>
+        <span class="text-brand-gold text-sm font-semibold uppercase tracking-widest">Notre mission</span>
+        <h2 class="text-3xl font-bold text-white mt-2 mb-6">L'art de donner une seconde vie aux matériaux</h2>
+        <p class="text-green-200 leading-relaxed mb-6">
+          SANKI DECO est une entreprise burkinabè pionnière dans l'upcycling créatif. Elle transforme des matériaux de récupération — pneus usagés, bouteilles en verre et en plastique, objets abandonnés — en meubles et objets décoratifs artisanaux uniques, esthétiques et respectueux de l'environnement.
+        </p>
+        <p class="text-green-200 leading-relaxed mb-8">
+          Chaque pièce est fabriquée à la main à Ouagadougou avec passion et créativité. En choisissant SANKI DECO, vous soutenez l'artisanat local et contribuez à l'économie circulaire burkinabè.
+        </p>
+        <a href="/a-propos/" class="btn-gold inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold">
+          En savoir plus
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Products Categories Visual -->
+<section class="py-20 max-w-7xl mx-auto px-4">
+  <h2 class="text-3xl font-bold text-brand-green text-center section-title mx-auto" style="width:fit-content">Nos Collections</h2>
+  <p class="text-gray-500 text-center mt-4 mb-12">Des créations uniques pour chaque espace</p>
+  <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+    {% for cat in categories %}
+    <a href="/catalogue/?categorie={{ cat.slug }}" class="group relative rounded-2xl overflow-hidden bg-brand-cream h-48 flex items-center justify-center card-hover border border-gray-100">
+      <div class="text-center">
+        <div class="text-4xl mb-3">
+          {% if cat.slug == "meubles" %}🪑{% elif cat.slug == "luminaires" %}💡{% elif cat.slug == "decoration" %}🌸{% elif cat.slug == "accessoires" %}🧺{% else %}♻️{% endif %}
+        </div>
+        <h3 class="font-bold text-brand-green text-lg group-hover:text-brand-gold transition-colors">{{ cat.name }}</h3>
+        <p class="text-gray-400 text-sm mt-1">{{ cat.products.count }} produit{{ cat.products.count|pluralize }}</p>
+      </div>
+    </a>
+    {% empty %}
+    <div class="col-span-3 text-center py-10 text-gray-400">
+      <p>Les catégories seront disponibles prochainement.</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Payment Methods Section -->
+<section class="bg-brand-cream py-14">
+  <div class="max-w-5xl mx-auto px-4 text-center">
+    <h2 class="text-2xl font-bold text-brand-green mb-3">Modes de Paiement</h2>
+    <p class="text-gray-500 mb-8">Payez en toute sécurité avec votre moyen préféré</p>
+    <div class="flex flex-wrap justify-center gap-4">
+      {% for method, color, desc in payment_methods_list %}
+      <div class="bg-white rounded-2xl shadow-sm px-6 py-4 flex flex-col items-center gap-2 min-w-[120px]">
+        <span class="text-3xl">{{ method.0 }}</span>
+        <span class="font-semibold text-sm text-gray-700">{{ method.1 }}</span>
+      </div>
+      {% endfor %}
+      <div class="bg-white rounded-2xl shadow-sm px-6 py-4 flex flex-col items-center gap-2 min-w-[120px]">
+        <span class="text-3xl">📱</span><span class="font-semibold text-sm text-gray-700">Wave</span>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm px-6 py-4 flex flex-col items-center gap-2 min-w-[120px]">
+        <span class="text-3xl">🟠</span><span class="font-semibold text-sm text-gray-700">Orange Money</span>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm px-6 py-4 flex flex-col items-center gap-2 min-w-[120px]">
+        <span class="text-3xl">💳</span><span class="font-semibold text-sm text-gray-700">Djamo</span>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm px-6 py-4 flex flex-col items-center gap-2 min-w-[120px]">
+        <span class="text-3xl">🅿️</span><span class="font-semibold text-sm text-gray-700">PayPal</span>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm px-6 py-4 flex flex-col items-center gap-2 min-w-[120px]">
+        <span class="text-3xl">💳</span><span class="font-semibold text-sm text-gray-700">Mastercard</span>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm px-6 py-4 flex flex-col items-center gap-2 min-w-[120px]">
+        <span class="text-3xl">💵</span><span class="font-semibold text-sm text-gray-700">À la livraison</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Contact -->
+<section class="py-20 max-w-7xl mx-auto px-4">
+  <div class="bg-brand-green rounded-3xl p-12 text-center">
+    <h2 class="text-3xl font-bold text-white mb-4">Une idée ? Parlons-en !</h2>
+    <p class="text-green-200 text-lg mb-8 max-w-2xl mx-auto">
+      Vous avez un projet de décoration unique en tête ? Contactez-nous pour une commande sur mesure ou simplement pour en savoir plus sur nos créations.
+    </p>
+    <div class="flex flex-wrap justify-center gap-4">
+      <a href="/contact/" class="btn-gold px-8 py-4 rounded-full font-bold text-lg">Nous contacter</a>
+      <a href="/commande-sur-mesure/" class="px-8 py-4 rounded-full font-bold text-lg border-2 border-white text-white hover:bg-white hover:text-brand-green transition-all">Commander sur mesure</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

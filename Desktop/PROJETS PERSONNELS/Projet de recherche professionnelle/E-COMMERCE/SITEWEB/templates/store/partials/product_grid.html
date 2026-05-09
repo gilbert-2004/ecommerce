@@ -1,0 +1,55 @@
+{% if products %}
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+  {% for product in products %}
+  <div class="bg-white rounded-2xl overflow-hidden shadow-sm card-hover border border-gray-100 flex flex-col">
+    <a href="{{ product.get_absolute_url }}" class="block">
+      <div class="aspect-square bg-brand-cream relative overflow-hidden">
+        {% with img=product.get_primary_image %}
+        {% if img %}
+        <img src="{{ img.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+        {% else %}
+        <div class="w-full h-full flex items-center justify-center flex-col gap-2">
+          <span class="text-5xl">♻️</span>
+          <span class="text-gray-400 text-xs">Photo bientôt disponible</span>
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% if product.stock <= 3 and not product.is_custom_order %}
+        <span class="absolute top-3 right-3 bg-orange-500 text-white text-xs px-2 py-1 rounded-full">{{ product.stock_status }}</span>
+        {% endif %}
+        {% if product.is_custom_order %}
+        <span class="absolute top-3 left-3 bg-brand-green text-white text-xs px-2 py-1 rounded-full">Sur commande</span>
+        {% endif %}
+      </div>
+    </a>
+    <div class="p-4 flex flex-col flex-1">
+      <p class="text-xs text-brand-gold font-semibold uppercase tracking-wider">{{ product.category.name }}</p>
+      <h3 class="font-semibold text-gray-800 mt-1">
+        <a href="{{ product.get_absolute_url }}" class="hover:text-brand-green transition-colors">{{ product.name }}</a>
+      </h3>
+      <p class="text-gray-400 text-sm mt-2 flex-1 line-clamp-2">{{ product.description|truncatechars:90 }}</p>
+      {% if product.materials %}
+      <p class="text-xs text-gray-400 mt-1">Matériaux : {{ product.materials }}</p>
+      {% endif %}
+      <div class="flex items-center justify-between mt-4">
+        <div>
+          <span class="text-2xl font-bold text-brand-green">{{ product.price|floatformat:0 }}</span>
+          <span class="text-gray-400 text-sm ml-1">FCFA</span>
+        </div>
+        <a href="/panier/ajouter/{{ product.pk }}/" class="btn-gold text-sm font-semibold px-4 py-2 rounded-full flex items-center gap-1 hover:shadow-md">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          Ajouter
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-20">
+  <div class="text-6xl mb-4">🔍</div>
+  <h3 class="text-xl font-semibold text-gray-700">Aucun produit trouvé</h3>
+  <p class="text-gray-400 mt-2">Essayez avec d'autres critères de recherche</p>
+  <a href="/catalogue/" class="inline-block mt-6 btn-green px-6 py-3 rounded-full font-semibold">Voir tous les produits</a>
+</div>
+{% endif %}

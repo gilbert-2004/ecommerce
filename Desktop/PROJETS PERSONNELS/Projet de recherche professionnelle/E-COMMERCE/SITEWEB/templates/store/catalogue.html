@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Catalogue — SANKI DECO{% endblock %}
+
+{% block content %}
+<div class="bg-brand-cream py-8 border-b">
+  <div class="max-w-7xl mx-auto px-4">
+    <h1 class="text-3xl font-bold text-brand-green">Catalogue</h1>
+    <p class="text-gray-500 mt-1">Explorez nos créations artisanales uniques</p>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 py-10">
+  <div class="flex flex-col lg:flex-row gap-8">
+    <!-- Sidebar Filters -->
+    <aside class="lg:w-64 flex-shrink-0">
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sticky top-24">
+        <h3 class="font-bold text-brand-green mb-4">Filtrer par catégorie</h3>
+        <ul class="space-y-2">
+          <li>
+            <a href="/catalogue/" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium {% if not selected_category %}bg-brand-green text-white{% else %}text-gray-600 hover:bg-brand-cream{% endif %} transition-colors">
+              <span>🛒</span> Tous les produits
+            </a>
+          </li>
+          {% for cat in all_categories %}
+          <li>
+            <a href="/catalogue/?categorie={{ cat.slug }}{% if search_query %}&q={{ search_query }}{% endif %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium {% if selected_category.slug == cat.slug %}bg-brand-green text-white{% else %}text-gray-600 hover:bg-brand-cream{% endif %} transition-colors">
+              <span>{% if cat.slug == "meubles" %}🪑{% elif cat.slug == "luminaires" %}💡{% elif cat.slug == "decoration" %}🌸{% else %}♻️{% endif %}</span>
+              {{ cat.name }}
+              <span class="ml-auto text-xs opacity-60">({{ cat.products.count }})</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+
+        <hr class="my-4">
+        <h3 class="font-bold text-brand-green mb-3">Trier par</h3>
+        <form method="get" id="sort-form">
+          {% if selected_category %}<input type="hidden" name="categorie" value="{{ selected_category.slug }}">{% endif %}
+          {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+          <select name="tri" onchange="this.form.submit()" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand-green">
+            <option value="recent" {% if sort == "recent" %}selected{% endif %}>Plus récents</option>
+            <option value="prix_asc" {% if sort == "prix_asc" %}selected{% endif %}>Prix croissant</option>
+            <option value="prix_desc" {% if sort == "prix_desc" %}selected{% endif %}>Prix décroissant</option>
+            <option value="nom" {% if sort == "nom" %}selected{% endif %}>Nom A-Z</option>
+          </select>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Products Grid -->
+    <div class="flex-1">
+      <!-- Search bar -->
+      <form method="get" class="mb-6">
+        {% if selected_category %}<input type="hidden" name="categorie" value="{{ selected_category.slug }}">{% endif %}
+        <div class="flex gap-3">
+          <input type="text" name="q" value="{{ search_query }}" placeholder="Rechercher un produit..." class="flex-1 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green">
+          <button type="submit" class="btn-green px-6 py-3 rounded-xl font-semibold text-sm">Rechercher</button>
+        </div>
+      </form>
+
+      <!-- Results count -->
+      <p class="text-sm text-gray-500 mb-4">
+        <strong class="text-gray-800">{{ products|length }}</strong> produit{{ products|length|pluralize }} trouvé{{ products|length|pluralize }}
+        {% if selected_category %}dans <strong>{{ selected_category.name }}</strong>{% endif %}
+        {% if search_query %}pour "<strong>{{ search_query }}</strong>"{% endif %}
+      </p>
+
+      {% include "store/partials/product_grid.html" %}
+    </div>
+  </div>
+</div>
+{% endblock %}

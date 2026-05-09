@@ -1,0 +1,64 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block dash_title %}Inventaire{% endblock %}
+{% block nav_inventory %}active{% endblock %}
+
+{% block dash_content %}
+<div style="background:white; border-bottom:1px solid #f0f0f0; padding:16px 24px; position:sticky; top:0; z-index:10;">
+  <h1 style="font-size:1.25rem; font-weight:700; color:#1a1a1a; margin:0;">Gestion du Stock</h1>
+  <p style="color:#9ca3af; font-size:0.75rem; margin:0;">{{ out_of_stock|length }} produit{{ out_of_stock|length|pluralize }} en rupture • {{ low_stock|length }} en stock bas</p>
+</div>
+
+<div style="padding:24px;">
+  {% if low_stock %}
+  <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:12px; padding:16px; margin-bottom:20px; display:flex; align-items:center; gap:12px;">
+    <svg style="width:20px;height:20px;color:#f97316;flex-shrink:0;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+    <p style="color:#c2410c; font-size:0.875rem; font-weight:600; margin:0;">⚠️ {{ low_stock|length }} produit{{ low_stock|length|pluralize }} avec stock ≤ 5 unités</p>
+  </div>
+  {% endif %}
+
+  <div style="background:white; border-radius:16px; border:1px solid #f0f0f0; overflow:hidden;">
+    <table style="width:100%; border-collapse:collapse;" class="dash-table">
+      <thead><tr>
+        <th>Produit</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Disponible</th><th>Action</th>
+      </tr></thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td style="font-weight:600; color:#374151;">{{ p.name }}</td>
+          <td style="color:#6b7280; font-size:0.8rem;">{{ p.category.name|default:"—" }}</td>
+          <td style="font-weight:700; color:#1B4332;">{{ p.price|floatformat:0 }} F</td>
+          <td>
+            <span style="font-weight:700; {% if p.stock == 0 %}color:#ef4444;{% elif p.stock <= 5 %}color:#f97316;{% else %}color:#16a34a;{% endif %}">
+              {{ p.stock }}
+            </span>
+            {% if p.is_custom_order %}<span style="font-size:0.7rem; color:#8b5cf6; background:#f5f3ff; padding:2px 6px; border-radius:4px; margin-left:4px;">Sur commande</span>{% endif %}
+          </td>
+          <td>
+            <span style="padding:3px 10px; border-radius:999px; font-size:0.7rem; font-weight:600;
+              {% if p.stock == 0 and not p.is_custom_order %}background:#fef2f2;color:#dc2626;
+              {% elif p.stock <= 3 %}background:#fff7ed;color:#c2410c;
+              {% else %}background:#f0fdf4;color:#166534;{% endif %}">
+              {{ p.stock_status }}
+            </span>
+          </td>
+          <td>
+            <span style="padding:3px 8px; border-radius:4px; font-size:0.7rem; font-weight:600; {% if p.is_available %}background:#f0fdf4;color:#166534;{% else %}background:#fef2f2;color:#dc2626;{% endif %}">
+              {% if p.is_available %}Oui{% else %}Non{% endif %}
+            </span>
+          </td>
+          <td>
+            <form method="post" action="/admin-dashboard/inventaire/{{ p.pk }}/stock/" style="display:flex; align-items:center; gap:6px;">
+              {% csrf_token %}
+              <input type="number" name="stock" value="{{ p.stock }}" min="0" style="width:60px; border:1px solid #e5e7eb; border-radius:6px; padding:4px 8px; font-size:0.8rem; text-align:center;">
+              <button type="submit" style="background:#1B4332; color:white; border:none; padding:4px 10px; border-radius:6px; font-size:0.75rem; font-weight:600; cursor:pointer;">OK</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align:center; padding:48px; color:#9ca3af;">Aucun produit</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

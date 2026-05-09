@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Panier — SANKI DECO{% endblock %}
+
+{% block content %}
+<div class="bg-brand-cream py-8 border-b">
+  <div class="max-w-4xl mx-auto px-4">
+    <h1 class="text-3xl font-bold text-brand-green">Mon Panier</h1>
+    <p class="text-gray-500 mt-1">{{ cart_items|length }} article{{ cart_items|length|pluralize }} dans votre panier</p>
+  </div>
+</div>
+
+<div class="max-w-5xl mx-auto px-4 py-10">
+  {% if cart_items %}
+  <div class="grid lg:grid-cols-3 gap-8">
+    <!-- Cart Items -->
+    <div class="lg:col-span-2 space-y-4">
+      {% for item in cart_items %}
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex gap-5">
+        <!-- Product image -->
+        <a href="{{ item.product.get_absolute_url }}" class="flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden bg-brand-cream">
+          {% with img=item.product.get_primary_image %}
+          {% if img %}
+          <img src="{{ img.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
+          {% else %}
+          <div class="w-full h-full flex items-center justify-center"><span class="text-3xl">♻️</span></div>
+          {% endif %}
+          {% endwith %}
+        </a>
+        <!-- Info -->
+        <div class="flex-1">
+          <h3 class="font-semibold text-gray-800">
+            <a href="{{ item.product.get_absolute_url }}" class="hover:text-brand-green">{{ item.product.name }}</a>
+          </h3>
+          <p class="text-brand-gold font-semibold text-sm mt-0.5">{{ item.product.category.name }}</p>
+          <p class="text-gray-500 text-sm mt-1">{{ item.price|floatformat:0 }} FCFA / pièce</p>
+          <div class="flex items-center gap-4 mt-3">
+            <form method="post" action="/panier/mettre-a-jour/{{ item.id }}/" class="flex items-center gap-2">
+              {% csrf_token %}
+              <button type="submit" name="quantity" value="{{ item.quantity|add:'-1' }}" class="w-7 h-7 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-brand-green hover:text-brand-green transition-colors">−</button>
+              <span class="w-8 text-center font-semibold text-gray-700">{{ item.quantity }}</span>
+              <button type="submit" name="quantity" value="{{ item.quantity|add:'1' }}" class="w-7 h-7 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-brand-green hover:text-brand-green transition-colors">+</button>
+            </form>
+            <a href="/panier/retirer/{{ item.id }}/" class="text-red-400 hover:text-red-600 text-sm transition-colors">Supprimer</a>
+          </div>
+        </div>
+        <!-- Total -->
+        <div class="text-right flex-shrink-0">
+          <p class="font-bold text-xl text-brand-green">{{ item.total|floatformat:0 }}</p>
+          <p class="text-gray-400 text-xs">FCFA</p>
+        </div>
+      </div>
+      {% endfor %}
+
+      <div class="flex justify-between items-center pt-2">
+        <a href="/catalogue/" class="flex items-center gap-2 text-brand-green hover:text-brand-gold font-medium transition-colors text-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          Continuer les achats
+        </a>
+      </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="lg:col-span-1">
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sticky top-24">
+        <h3 class="font-bold text-gray-800 text-lg mb-5">Récapitulatif</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between text-gray-600">
+            <span>Sous-total</span>
+            <span class="font-medium">{{ total|floatformat:0 }} FCFA</span>
+          </div>
+          <div class="flex justify-between text-gray-600">
+            <span>Livraison</span>
+            <span class="font-medium">{% if total >= 50000 %}Gratuite{% else %}2 000 FCFA{% endif %}</span>
+          </div>
+          {% if total < 50000 %}
+          <p class="text-xs text-green-600 bg-green-50 px-3 py-2 rounded-lg">Livraison gratuite dès 50 000 FCFA</p>
+          {% else %}
+          <p class="text-xs text-green-600 bg-green-50 px-3 py-2 rounded-lg">✓ Vous bénéficiez de la livraison gratuite !</p>
+          {% endif %}
+          <div class="border-t pt-3 flex justify-between font-bold text-gray-800 text-base">
+            <span>Total</span>
+            <span class="text-brand-green text-xl">{{ total|floatformat:0 }} FCFA</span>
+          </div>
+        </div>
+        <a href="/paiement/" class="mt-6 w-full btn-gold flex items-center justify-center gap-2 py-4 rounded-xl font-bold text-lg">
+          Procéder au paiement
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
+        <div class="mt-4 text-center">
+          <p class="text-xs text-gray-400 mb-2">Paiement sécurisé via</p>
+          <div class="flex flex-wrap justify-center gap-1.5">
+            <span class="payment-badge">Wave</span>
+            <span class="payment-badge">Orange Money</span>
+            <span class="payment-badge">Djamo</span>
+            <span class="payment-badge">PayPal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="text-center py-24">
+    <div class="text-8xl mb-6">🛒</div>
+    <h2 class="text-2xl font-bold text-gray-700 mb-3">Votre panier est vide</h2>
+    <p class="text-gray-400 mb-8">Découvrez nos créations artisanales et ajoutez vos favoris !</p>
+    <a href="/catalogue/" class="btn-gold inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold text-lg">
+      Découvrir le catalogue
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
