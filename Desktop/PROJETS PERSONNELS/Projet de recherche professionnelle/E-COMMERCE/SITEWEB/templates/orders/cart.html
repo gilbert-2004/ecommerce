@@ -15,38 +15,41 @@
     <!-- Cart Items -->
     <div class="lg:col-span-2 space-y-4">
       {% for item in cart_items %}
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex gap-5">
-        <!-- Product image -->
-        <a href="{{ item.product.get_absolute_url }}" class="flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden bg-brand-cream">
-          {% with img=item.product.get_primary_image %}
-          {% if img %}
-          <img src="{{ img.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
-          {% else %}
-          <div class="w-full h-full flex items-center justify-center"><span class="text-3xl">♻️</span></div>
-          {% endif %}
-          {% endwith %}
-        </a>
-        <!-- Info -->
-        <div class="flex-1">
-          <h3 class="font-semibold text-gray-800">
-            <a href="{{ item.product.get_absolute_url }}" class="hover:text-brand-green">{{ item.product.name }}</a>
-          </h3>
-          <p class="text-brand-gold font-semibold text-sm mt-0.5">{{ item.product.category.name }}</p>
-          <p class="text-gray-500 text-sm mt-1">{{ item.price|floatformat:0 }} FCFA / pièce</p>
-          <div class="flex items-center gap-4 mt-3">
-            <form method="post" action="/panier/mettre-a-jour/{{ item.id }}/" class="flex items-center gap-2">
-              {% csrf_token %}
-              <button type="submit" name="quantity" value="{{ item.quantity|add:'-1' }}" class="w-7 h-7 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-brand-green hover:text-brand-green transition-colors">−</button>
-              <span class="w-8 text-center font-semibold text-gray-700">{{ item.quantity }}</span>
-              <button type="submit" name="quantity" value="{{ item.quantity|add:'1' }}" class="w-7 h-7 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-brand-green hover:text-brand-green transition-colors">+</button>
-            </form>
-            <a href="/panier/retirer/{{ item.id }}/" class="text-red-400 hover:text-red-600 text-sm transition-colors">Supprimer</a>
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-5">
+        <div class="flex gap-4">
+          <!-- Product image -->
+          <a href="{{ item.product.get_absolute_url }}" class="flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-brand-cream">
+            {% with img=item.product.get_primary_image %}
+            {% if img %}
+            <img src="{{ img.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
+            {% else %}
+            <div class="w-full h-full flex items-center justify-center"><span class="text-3xl">♻️</span></div>
+            {% endif %}
+            {% endwith %}
+          </a>
+          <!-- Info + Total -->
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-semibold text-gray-800 text-sm sm:text-base leading-tight">
+                <a href="{{ item.product.get_absolute_url }}" class="hover:text-brand-green">{{ item.product.name }}</a>
+              </h3>
+              <div class="text-right flex-shrink-0">
+                <p class="font-bold text-lg sm:text-xl text-brand-green">{{ item.total|floatformat:0 }}</p>
+                <p class="text-gray-400 text-xs">FCFA</p>
+              </div>
+            </div>
+            <p class="text-brand-gold font-semibold text-xs mt-0.5">{{ item.product.category.name }}</p>
+            <p class="text-gray-500 text-xs sm:text-sm mt-1">{{ item.price|floatformat:0 }} FCFA / pièce</p>
+            <div class="flex items-center gap-4 mt-3">
+              <form method="post" action="/panier/mettre-a-jour/{{ item.id }}/" class="flex items-center gap-2">
+                {% csrf_token %}
+                <button type="submit" name="quantity" value="{{ item.quantity|add:'-1' }}" class="w-7 h-7 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-brand-green hover:text-brand-green transition-colors">−</button>
+                <span class="w-8 text-center font-semibold text-gray-700 text-sm">{{ item.quantity }}</span>
+                <button type="submit" name="quantity" value="{{ item.quantity|add:'1' }}" class="w-7 h-7 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-brand-green hover:text-brand-green transition-colors">+</button>
+              </form>
+              <a href="/panier/retirer/{{ item.id }}/" class="text-red-400 hover:text-red-600 text-xs sm:text-sm transition-colors">Supprimer</a>
+            </div>
           </div>
-        </div>
-        <!-- Total -->
-        <div class="text-right flex-shrink-0">
-          <p class="font-bold text-xl text-brand-green">{{ item.total|floatformat:0 }}</p>
-          <p class="text-gray-400 text-xs">FCFA</p>
         </div>
       </div>
       {% endfor %}

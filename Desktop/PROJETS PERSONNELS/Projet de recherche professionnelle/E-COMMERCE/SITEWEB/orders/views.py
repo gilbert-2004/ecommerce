@@ -122,6 +122,7 @@ def checkout(request):
             messages.error(request, "Veuillez remplir tous les champs obligatoires.")
             return render(request, "orders/checkout.html", {
                 "cart_items": cart_items, "subtotal": subtotal, "shipping_cost": shipping_cost,
+                "total": subtotal + shipping_cost,
             })
 
         order = Order.objects.create(

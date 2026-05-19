@@ -1,0 +1,2 @@
+web: gunicorn COMMERCE.wsgi --workers 2 --timeout 120 --log-file -
+release: python manage.py migrate --no-input && python manage.py collectstatic --no-input
